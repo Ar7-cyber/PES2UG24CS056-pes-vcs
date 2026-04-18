@@ -1,7 +1,7 @@
 //Phase 3: setup index_add
 //implemented file reading
 //added blob storage
-
+//updated index entries
 
 
 // index.c — Staging area implementation
