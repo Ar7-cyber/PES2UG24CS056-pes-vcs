@@ -2,6 +2,8 @@
 //implemented file reading
 //added blob storage
 //updated index entries
+//completed staging functionality
+
 
 
 // index.c — Staging area implementation
