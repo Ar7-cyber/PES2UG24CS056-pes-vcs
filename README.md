@@ -543,6 +543,117 @@ The following questions cover filesystem concepts beyond the implementation scop
 
 ---
 
+## Analysis Answers
+
+### Q5.1 — Branching and Checkout
+
+A branch in PES-VCS is implemented as a file inside `.pes/refs/heads/` which stores the latest commit hash.
+
+To implement `pes checkout <branch>`:
+
+- Update `.pes/HEAD` to point to the new branch (`ref: refs/heads/<branch>`)
+- Read the commit hash from the branch file
+- Parse the commit object and get its tree
+- Update the working directory to match the tree:
+  - Add new files
+  - Modify changed files
+  - Delete removed files
+- Update the index to match the checked-out tree
+
+This operation is complex because:
+- The working directory must be updated safely
+- Directory structures must be handled recursively
+- Uncommitted changes must not be overwritten
+
+
+### Q5.2 — Detecting Dirty Working Directory
+
+To detect conflicts:
+
+- For each file in the index:
+  - Compute the current file hash from the working directory
+  - Compare it with the stored hash in the index
+
+- If hashes differ → file is modified
+
+Then compare with target branch:
+- If file is modified locally AND different in target branch → conflict
+
+In this case:
+- Checkout should be refused
+
+This works because:
+- Index = last known clean state
+- Object store = reference data
+
+
+### Q5.3 — Detached HEAD
+
+A detached HEAD means `.pes/HEAD` contains a commit hash instead of a branch reference.
+
+Behavior:
+- Commits can still be made
+- But they are not attached to any branch
+
+Problem:
+- These commits can become unreachable if the user switches branches
+
+Recovery:
+- Find commit using `pes log`
+- Create a new branch:
+  pes branch <new-branch> <commit-hash>
+
+This reattaches the commit to the repository
+
+
+### Q6.1 — Garbage Collection Algorithm
+
+Steps:
+
+- Start from all references:
+  - `.pes/refs/heads/*`
+  - `.pes/HEAD`
+
+- Traverse reachable objects:
+  - Visit commits
+  - Traverse trees
+  - Visit blobs
+  - Follow parent commits
+
+- Store visited objects in a hash set
+
+- Scan `.pes/objects/`:
+  - Delete objects not in the reachable set
+
+Efficiency:
+- Works efficiently even for large repositories
+- Hash set allows fast lookup
+
+
+### Q6.2 — GC and Concurrency Issues
+
+Running garbage collection during commit creation can cause issues.
+
+Example:
+
+- Commit is being created
+- Objects are written but not yet referenced
+- GC runs and deletes them (thinks they are unused)
+- Commit completes but objects are missing
+
+Result:
+- Repository corruption
+
+Prevention methods:
+
+- Use lock files to prevent concurrent operations
+- Ensure atomic updates (write first, then update references)
+- Use a grace period before deleting objects
+- Perform safe reachability checks
+
+---
+
+
 ## Submission Checklist
 
 ### Screenshots Required
@@ -600,3 +711,6 @@ The following questions cover filesystem concepts beyond the implementation scop
 - **Git Internals** (Pro Git book): https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain
 - **Git from the inside out**: https://codewords.recurse.com/issues/two/git-from-the-inside-out
 - **The Git Parable**: https://tom.preston-werner.com/2009/05/19/the-git-parable.html
+
+
+
