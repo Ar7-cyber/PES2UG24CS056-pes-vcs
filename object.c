@@ -1,6 +1,7 @@
 // Phase 1: starting object storage implementation
 // implemented header creation logic
 // added hashing using compute_hash
+// implemented object_read with verification
 
 
 
