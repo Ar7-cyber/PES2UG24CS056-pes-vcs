@@ -1,4 +1,8 @@
 //Phase 3: setup index_add
+//implemented file reading
+
+
+
 
 // index.c — Staging area implementation
 //
