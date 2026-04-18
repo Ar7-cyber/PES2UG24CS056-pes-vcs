@@ -1,5 +1,8 @@
 // Phase 1: starting object storage implementation
 // implemented header creation logic
+// added hashing using compute_hash
+
+
 
 // object.c — Content-addressable object store
 //
