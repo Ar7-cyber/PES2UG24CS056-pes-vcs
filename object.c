@@ -1,3 +1,6 @@
+// Phase 1: starting object storage implementation
+
+
 // object.c — Content-addressable object store
 //
 // Every piece of data (file contents, directory listings, commits) is stored
